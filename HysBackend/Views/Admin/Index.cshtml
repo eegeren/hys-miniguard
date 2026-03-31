@@ -1,0 +1,111 @@
+@model DeviceMonitorViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>MiniGuard Device Monitor</title>
+    <style>
+        body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f4f6f8; color: #1f2933; }
+        h1 { margin: 0 0 20px 0; }
+        .summary { display: grid; grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .card { background: white; border: 1px solid #d9e2ec; border-radius: 8px; padding: 16px; }
+        .card-title { font-size: 12px; text-transform: uppercase; color: #52606d; margin-bottom: 8px; }
+        .card-value { font-size: 28px; font-weight: 600; }
+        .filters { display: flex; gap: 12px; align-items: end; margin-bottom: 16px; flex-wrap: wrap; }
+        .filters label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+        input[type=text], select { padding: 8px; min-width: 180px; border: 1px solid #bcccdc; border-radius: 6px; }
+        button { padding: 9px 14px; border: none; border-radius: 6px; background: #0b69ff; color: white; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #d9e2ec; }
+        th, td { padding: 12px; border-bottom: 1px solid #e4e7eb; text-align: left; font-size: 14px; vertical-align: top; }
+        th { background: #f8fafc; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .online { background: #d1fae5; color: #065f46; }
+        .offline { background: #fee2e2; color: #991b1b; }
+        .stale { background: #fef3c7; color: #92400e; }
+        .bool-true { color: #065f46; font-weight: 600; }
+        .bool-false { color: #7b8794; }
+        a.action { color: #0b69ff; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <h1>MiniGuard Device Monitor</h1>
+
+    <div class="summary">
+        <div class="card"><div class="card-title">Total Devices</div><div class="card-value">@Model.TotalDevices</div></div>
+        <div class="card"><div class="card-title">Online Devices</div><div class="card-value">@Model.OnlineDevices</div></div>
+        <div class="card"><div class="card-title">Offline Devices</div><div class="card-value">@Model.OfflineDevices</div></div>
+        <div class="card"><div class="card-title">Threat Events Today</div><div class="card-value">@Model.TotalThreatEventsToday</div></div>
+        <div class="card"><div class="card-title">Quarantined Today</div><div class="card-value">@Model.QuarantinedFilesToday</div></div>
+    </div>
+
+    <form method="get" class="filters">
+        <label>
+            Search
+            <input type="text" name="q" value="@Model.Search" placeholder="Device, host, store, location" />
+        </label>
+        <label>
+            Status
+            <select name="status">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All</option>
+                <option value="Online" selected="@(Model.StatusFilter == "Online")">Online</option>
+                <option value="Stale" selected="@(Model.StatusFilter == "Stale")">Stale</option>
+                <option value="Offline" selected="@(Model.StatusFilter == "Offline")">Offline</option>
+            </select>
+        </label>
+        <label>
+            Time Range
+            <select name="recent">
+                <option value="All" selected="@(Model.RecentFilter == "All")">All Time</option>
+                <option value="24h" selected="@(Model.RecentFilter == "24h")">Last 24h</option>
+                <option value="7d" selected="@(Model.RecentFilter == "7d")">Last 7d</option>
+            </select>
+        </label>
+        <label>
+            Event Result
+            <select name="result">
+                <option value="All" selected="@(Model.EventResultFilter == "All")">All</option>
+                <option value="Clean" selected="@(Model.EventResultFilter == "Clean")">Clean</option>
+                <option value="Unknown" selected="@(Model.EventResultFilter == "Unknown")">Unknown</option>
+                <option value="RateLimited" selected="@(Model.EventResultFilter == "RateLimited")">RateLimited</option>
+                <option value="VIRUS" selected="@(Model.EventResultFilter == "VIRUS")">Virus</option>
+                <option value="VIRUS - Quarantined" selected="@(Model.EventResultFilter == "VIRUS - Quarantined")">Quarantined</option>
+            </select>
+        </label>
+        <button type="submit">Apply</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Device Name</th>
+                <th>Hostname</th>
+                <th>Store Name</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Last Seen</th>
+                <th>Auto Quarantine</th>
+                <th>App Version</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var device in Model.Devices)
+        {
+            <tr>
+                <td>@device.DeviceName</td>
+                <td>@device.Hostname</td>
+                <td>@device.StoreName</td>
+                <td>@device.Location</td>
+                <td>
+                    <span class="badge @(device.Status == "Online" ? "online" : device.Status == "Stale" ? "stale" : "offline")">@device.Status</span>
+                </td>
+                <td>@(device.LastSeenAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                <td><span class="@(device.AutoQuarantineEnabled ? "bool-true" : "bool-false")">@(device.AutoQuarantineEnabled ? "Enabled" : "Disabled")</span></td>
+                <td>@device.AppVersion</td>
+                <td><a class="action" href="/admin/miniguard/device/@device.Id">View Details</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</body>
+</html>

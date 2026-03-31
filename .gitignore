@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+HysBackend/bin/
+HysBackend/obj/
+.vs/
+Logs/
+Config/
+*.user
+*.suo

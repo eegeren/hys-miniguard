@@ -1,0 +1,84 @@
+@model DeviceDetailsViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>MiniGuard Device Details</title>
+    <style>
+        body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f4f6f8; color: #1f2933; }
+        h1 { margin: 0 0 16px 0; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .info { background: white; border: 1px solid #d9e2ec; border-radius: 8px; padding: 16px; margin-bottom: 20px; display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 12px; }
+        .label { font-size: 12px; color: #52606d; text-transform: uppercase; margin-bottom: 4px; }
+        .value { font-size: 14px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #d9e2ec; }
+        th, td { padding: 12px; border-bottom: 1px solid #e4e7eb; text-align: left; vertical-align: top; font-size: 13px; }
+        th { background: #f8fafc; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .online { background: #d1fae5; color: #065f46; }
+        .offline { background: #fee2e2; color: #991b1b; }
+        .stale { background: #fef3c7; color: #92400e; }
+        .virus { color: #991b1b; font-weight: 700; }
+        .clean { color: #065f46; font-weight: 600; }
+        .unknown { color: #7c2d12; font-weight: 600; }
+        a { color: #0b69ff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <h1>@Model.Device.DeviceName</h1>
+        <a href="/admin/miniguard">Back to Monitor</a>
+    </div>
+
+    <div class="info">
+        <div><div class="label">Hostname</div><div class="value">@Model.Device.Hostname</div></div>
+        <div><div class="label">Store</div><div class="value">@Model.Device.StoreName</div></div>
+        <div><div class="label">Location</div><div class="value">@Model.Device.Location</div></div>
+        <div><div class="label">Status</div><div class="value"><span class="badge @(Model.Device.Status == "Online" ? "online" : Model.Device.Status == "Stale" ? "stale" : "offline")">@Model.Device.Status</span></div></div>
+        <div><div class="label">Last Seen</div><div class="value">@(Model.Device.LastSeenAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</div></div>
+        <div><div class="label">Last Heartbeat</div><div class="value">@(Model.Device.LastHeartbeatAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</div></div>
+        <div><div class="label">Watched Folder Count</div><div class="value">@Model.Device.WatchedFolderCount</div></div>
+        <div><div class="label">Auto Quarantine</div><div class="value">@(Model.Device.AutoQuarantineEnabled ? "Enabled" : "Disabled")</div></div>
+        <div><div class="label">App Version</div><div class="value">@Model.Device.AppVersion</div></div>
+        <div><div class="label">Operating System</div><div class="value">@Model.Device.OperatingSystem</div></div>
+        <div><div class="label">IP Address</div><div class="value">@Model.Device.IpAddress</div></div>
+        <div><div class="label">Created At</div><div class="value">@Model.Device.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div></div>
+        <div><div class="label">Quarantine Count</div><div class="value">@Model.QuarantineCount</div></div>
+        <div><div class="label">Threats Today</div><div class="value">@Model.ThreatCountToday</div></div>
+        <div><div class="label">Last Critical Event</div><div class="value">@(Model.LastCriticalEvent?.DetectedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</div></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Event Type</th>
+                <th>File Name</th>
+                <th>Result</th>
+                <th>Source</th>
+                <th>Path</th>
+                <th>SHA256</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model.RecentEvents)
+        {
+            var resultClass = item.ResultStatus.StartsWith("VIRUS", StringComparison.OrdinalIgnoreCase) ? "virus"
+                : item.ResultStatus.StartsWith("Clean", StringComparison.OrdinalIgnoreCase) ? "clean"
+                : "unknown";
+            <tr>
+                <td>@item.DetectedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                <td>@item.EventType</td>
+                <td>@item.FileName</td>
+                <td><span class="@resultClass">@item.ResultStatus</span></td>
+                <td>@item.Source</td>
+                <td>@item.FullPath</td>
+                <td>@item.Sha256</td>
+                <td>@item.Details</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</body>
+</html>
